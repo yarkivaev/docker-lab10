@@ -14,4 +14,5 @@ USER www
 
 ENTRYPOINT [ "python3" ]
 
-CMD [ "app1.py" ]
+# В этом образе запускается app2.py.
+CMD [ "app2.py" ]

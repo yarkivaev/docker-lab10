@@ -3,17 +3,31 @@ services:
   app1:
     build: ./app1
     volumes:
-      - ./storage:/storage:ro
+      # Flask ищет шаблоны в /templates.
+      - ./storage:/templates:ro
+    # Проверяем готовность по ответу /hello.
+    healthcheck: &app_healthcheck
+      test: ["CMD", "python3", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/hello', timeout=2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
 
   app2:
     build: ./app2
     volumes:
-      - ./storage:/storage:ro
+      - ./storage:/templates:ro
+    healthcheck:
+      <<: *app_healthcheck
+      test: ["CMD", "python3", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:80/hello', timeout=2).close()"]
 
   nginx:
     build: ./nginx
     ports:
-    - "445:445"
+      # HTTPS доступен на порту 443 через localhost.
+      - "127.0.0.1:443:443"
+    # Ждём готовности обоих приложений перед запуском nginx.
     depends_on:
-      - app1
-      - app2
+      app1:
+        condition: service_healthy
+      app2:
+        condition: service_healthy

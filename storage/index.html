@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <title>Fashion Digital</title>
+    <link rel="icon" href="data:,">
 </head>
 <body>
-</h1>Hello World from {{ source_app }}!</h1>
+    <h1>Hello World from {{ source_app | default('app2') }}!</h1>
 </body>
 </html>
